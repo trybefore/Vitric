@@ -1,0 +1,30 @@
+# cargo-deny configuration. CI runs `cargo deny check advisories sources`.
+# See docs/design.md, section 8.6.
+
+[graph]
+all-features = true
+
+[advisories]
+# A security advisory for any crate fails the build.
+# An "unmaintained" advisory fails the build only for our direct dependencies.
+# Most of those advisories come from the GPUI tree, which we cannot change.
+unmaintained = "workspace"
+# Each ignored advisory needs a reason, for example:
+# { id = "RUSTSEC-0000-0000", reason = "only in the GPUI tree, no fix released yet" },
+ignore = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# GPUI and the forks it uses. Cargo.lock pins each one to a commit.
+# Keep this list exact: allowing the whole zed-industries organization would also allow
+# any new repository there.
+allow-git = [
+    "https://github.com/gfx-rs/wgpu",
+    "https://github.com/zed-industries/font-kit",
+    "https://github.com/zed-industries/oo7",
+    "https://github.com/zed-industries/wasm_thread",
+    "https://github.com/zed-industries/xim-rs.git",
+    "https://github.com/zed-industries/zed",
+]

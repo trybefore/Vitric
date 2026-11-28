@@ -1,0 +1,15 @@
+[package]
+name = "vitric_text"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+ropey.workspace = true
+unicode-segmentation.workspace = true
+
+[dev-dependencies]
+rand.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,29 @@
+name: Dependency audit
+
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.lock, deny.toml, .github/workflows/audit.yml]
+  pull_request:
+    paths: [Cargo.lock, deny.toml, .github/workflows/audit.yml]
+  schedule:
+    # Every day at 05:17 UTC. New advisories appear without a change in this repository.
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Built from crates.io, where a published version can never change. --locked uses the
+      # crate's own Cargo.lock. A downloaded release binary could be replaced, so we do not use one.
+      - run: cargo install --locked cargo-deny@0.22.1
+      - run: cargo deny check advisories sources

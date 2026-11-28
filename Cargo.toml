@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+# Outside the GPUI dependency tree. See docs/design.md, section 3.
+notify = "9.0.0"
+ropey = { version = "1.6.1", default-features = false, features = ["simd", "cr_lines"] }
+# GPUI, pinned to one Zed commit. See docs/design.md, section 3.
+gpui = { git = "https://github.com/zed-industries/zed", rev = "f38d614b4b58bb44cc19d08ef5dd3efba918f9a3" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "f38d614b4b58bb44cc19d08ef5dd3efba918f9a3", features = ["font-kit", "wayland", "x11"] }
+# In the GPUI dependency tree. Versions follow Zed's workspace Cargo.toml.
+anyhow = "1.0.86"
+futures = "0.3.34"
+log = { version = "0.4", default-features = false, features = ["std"] }
+rand = { version = "0.9", default-features = false, features = ["std", "std_rng"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.144"
+thiserror = "2.0.12"
+unicode-segmentation = "1.10"
+# Workspace crates
+vitric_editor = { path = "crates/vitric_editor" }
+vitric_text = { path = "crates/vitric_text" }
+vitric_vault = { path = "crates/vitric_vault" }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"

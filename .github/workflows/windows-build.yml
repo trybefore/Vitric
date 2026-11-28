@@ -1,0 +1,28 @@
+name: Windows build
+
+# Run by hand: Actions, Windows build, Run workflow.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      # No build cache, so an earlier run cannot change this binary. The C runtime is linked
+      # in, because a clean Windows Sandbox may not have vcruntime140.dll.
+      - run: cargo build --release --locked -p vitric_app --target x86_64-pc-windows-msvc
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitric-windows
+          path: target/x86_64-pc-windows-msvc/release/vitric.exe
+          if-no-files-found: error
+          retention-days: 7
