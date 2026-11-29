@@ -29,9 +29,3 @@ cargo test --workspace
 - [docs/design.md](docs/design.md): the design. Comments in the code call it "the spec".
 - [docs/adr](docs/adr): why some decisions were made.
 - [docs/manual-checklist.md](docs/manual-checklist.md): the checks that CI cannot do.
-
-## License
-
-Copyright 2026 Daniel Boman
-
-[Apache License 2.0](LICENSE)
