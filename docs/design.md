@@ -1,6 +1,6 @@
 # Vitric design
 
-This document says how Vitric works now, in stage 1. Comments in the code call it "the spec" and refer to its section numbers, so keep the numbers when you change it. Section 2 has the plan for later stages. Section 9 lists where the code does not do what it should.
+This document says how Vitric works now, in stage 1. Comments in the code call it "the spec" and refer to its section numbers, so keep the numbers when you change it. Section 2 has the plan for later stages. The [issues](https://github.com/trybefore/Vitric/issues) list where the code does not do what it should.
 
 ## 1. Purpose
 
@@ -60,7 +60,7 @@ Not in stage 1: Live Preview, markdown highlight, multiple cursors, vim mode, fi
 2. In a 1 MB note, one keystroke (edit and layout) takes less than 16 ms.
 3. The time from launch to the first usable window is less than 500 ms.
 4. An unedited file is byte-for-byte the same after Vitric opens and saves it.
-5. No user text is lost when a save fails, when the vault disappears, or when the user quits. Section 9 has the known exceptions.
+5. No user text is lost when a save fails, when the vault disappears, or when the user quits. The [issues](https://github.com/trybefore/Vitric/issues) have the known exceptions.
 
 Criteria 1 to 3 are measured by hand on Windows (8.5).
 
@@ -209,7 +209,7 @@ Events also update the `Tree`. A thread moves them from the watcher to the GPUI 
 3. The UI shows each failure. A log entry alone is not sufficient.
 4. No `unwrap` on I/O. `vitric_vault` uses `thiserror`. The app uses `anyhow`.
 
-Section 9 lists where the code breaks these rules.
+The [issues](https://github.com/trybefore/Vitric/issues) list where the code breaks these rules.
 
 ### 7.1 Read errors
 
@@ -286,18 +286,3 @@ CI reports these numbers, but a slow result does not fail the build, because sha
 - **Smoke test** (`cargo run --release -p vitric_app --example app_check`): it opens a vault, types with key events, waits for autosave, changes the file from outside, waits for the reload, types again, closes the window, and checks the bytes on disk. A failure fails the build.
 - `audit.yml` runs `cargo deny check advisories sources` each day, and when `Cargo.lock`, `deny.toml` or the workflow changes. A vulnerability fails it. An "unmaintained" advisory fails it only for our direct dependencies, because we cannot change the GPUI tree. `sources` permits only crates.io and the git repositories in `deny.toml`.
 - `windows-build.yml` builds `vitric.exe`. It runs only by hand.
-
-## 9. Known gaps
-
-Text can be lost or overwritten in these cases:
-
-1. **Delete of a note that could not be saved.** Delete ignores the result of the save. It moves the old file to `.trash/` and closes the tab, so the unsaved text is lost. A note in `Conflict` always has this problem.
-2. **A change outside Vitric just before or during a save.** A save does not read the file first. If the change was not detected yet, the save overwrites it with no `Conflict`.
-3. **A failed recovery copy at quit.** The prompt promises recovery copies even if a copy could not be written, or if there is no local data folder.
-
-Other gaps:
-
-4. **BOM and line ending after a reload.** A reload replaces the text but keeps the old BOM flag and the old line ending for Enter. If another program added or removed the BOM, the next save changes it back.
-5. **Old recovery copies.** Only *[Discard]* or a successful save deletes a copy. After *[Load theirs]*, the copy stays and can show again at the next launch. After a rename, the copy under the old path stays.
-6. **A failed read after a watcher event** (for example, the file is now not UTF-8) is only in the log. This breaks rule 3 of section 7.
-7. **Files larger than 20 MB** show the message about UTF-8 text.
